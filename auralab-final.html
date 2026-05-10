@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Auralab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0b0b;
+  --bg1:#111111;
+  --bg2:#181818;
+  --bg3:#1e1e1e;
+  --bg4:#242424;
+  --bo:#1e1e1e;
+  --bo2:#282828;
+  --bo3:#333;
+  --tx:#f0f0f0;
+  --tx2:#909090;
+  --tx3:#555;
+  --tx4:#363636;
+  --red:#e8392a;
+  --red2:#ef4535;
+  --ra:rgba(232,57,42,0.10);
+  --rb:rgba(232,57,42,0.22);
+  --rc:rgba(232,57,42,0.35);
+  --grn:#22c55e;
+  --grna:rgba(34,197,94,0.10);
+  --grnb:rgba(34,197,94,0.2);
+  --SB:44px;
+  --T:cubic-bezier(.25,.46,.45,.94);
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+svg{display:block;flex-shrink:0}
+
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ═══ SIDEBAR (collapsed icon-only) ═══ */
+.sb{
+  width:var(--SB);min-width:var(--SB);
+  background:var(--bg);
+  border-right:1px solid var(--bo);
+  display:flex;flex-direction:column;
+  align-items:center;
+  height:100vh;overflow:hidden;
+  flex-shrink:0;padding:0;
+  position:relative;z-index:100;
+}
+.sb-logo{
+  width:100%;height:46px;
+  display:flex;align-items:center;justify-content:center;
+  border-bottom:1px solid var(--bo);
+  flex-shrink:0;cursor:pointer;
+}
+.sb-logo svg{color:var(--red);width:16px;height:16px}
+.sb-nav{
+  display:flex;flex-direction:column;
+  align-items:center;
+  padding:8px 0;flex:1;gap:2px;
+  overflow:hidden;
+}
+.ni{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;position:relative;
+  transition:background 160ms var(--T);
+  flex-shrink:0;
+}
+.ni:hover{background:var(--bg3)}
+.ni.on{background:var(--red);border-radius:10px}
+.ni svg{width:17px;height:17px;color:var(--tx3);stroke-width:1.65;transition:color 160ms}
+.ni:hover svg{color:var(--tx2)}
+.ni.on svg{color:#fff}
+
+/* More button */
+.sb-more{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-bottom:10px;flex-shrink:0;
+  transition:background 160ms var(--T);position:relative;
+}
+.sb-more:hover{background:var(--bg3)}
+.sb-more svg{width:16px;height:16px;color:var(--tx3)}
+
+/* More popup */
+.more-popup{
+  position:absolute;left:48px;bottom:0;
+  background:var(--bg2);border:1px solid var(--bo2);
+  border-radius:10px;padding:6px;
+  min-width:160px;
+  display:none;z-index:200;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+}
+.more-popup.open{display:block;animation:popIn 150ms var(--T) both}
+@keyframes popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.mp-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:7px;
+  cursor:pointer;font-size:12.5px;color:var(--tx2);
+  transition:background 140ms,color 140ms;
+}
+.mp-item:hover{background:var(--bg3);color:var(--tx)}
+.mp-item svg{width:14px;height:14px;stroke-width:1.7;flex-shrink:0}
+.mp-item.danger{color:var(--red)}
+.mp-item.danger:hover{background:var(--ra)}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{
+  height:46px;border-bottom:1px solid var(--bo);
+  display:flex;align-items:center;padding:0 22px;
+  flex-shrink:0;background:var(--bg);
+}
+.tb-r{margin-left:auto}
+.streak{
+  display:flex;align-items:center;gap:5px;
+  background:#e8392a;color:#fff;
+  border-radius:20px;padding:5px 12px 5px 8px;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:background 150ms;line-height:1;
+}
+.streak:hover{background:var(--red2)}
+.streak-ico{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:26px 28px 48px}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+
+.pg{display:none}
+.pg.on{display:block;animation:fi 200ms var(--T) both}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ PAGE HEADER ═══ */
+.ph{margin-bottom:22px}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between}
+.ptitle{font-size:24px;font-weight:700;color:var(--red);letter-spacing:-.5px;line-height:1.1;display:inline}
+.pgreet{font-size:13px;color:var(--tx3);margin-left:3px;font-weight:400;display:inline}
+.psub{font-size:12px;color:var(--tx3);margin-top:4px;letter-spacing:-.05px}
+.ptitle-plain{font-size:22px;font-weight:700;letter-spacing:-.45px}
+
+/* ═══ GRIDS ═══ */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ═══ CARD ═══ */
+.card{
+  background:var(--bg1);border:1px solid var(--bo);
+  border-radius:10px;padding:16px 18px;
+  transition:border-color 180ms var(--T);
+}
+.card:hover{border-color:var(--bo2)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.clbl{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx3);line-height:1}
+.clbl svg{width:13px;height:13px;stroke-width:1.75}
+.cact{color:var(--tx4);cursor:pointer;display:flex;align-items:center;transition:color 150ms}
+.cact:hover{color:var(--tx3)}
+.cact svg{width:11px;height:11px;stroke-width:2}
+.val{font-size:26px;font-weight:700;letter-spacing:-.8px;line-height:1;margin-bottom:2px}
+.val-md{font-size:22px;font-weight:700;letter-spacing:-.6px;line-height:1;margin-bottom:2px}
+.sub{font-size:11px;color:var(--tx3)}
+
+/* Weight row in card */
+.wrow{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-bottom:3px}
+.wrow svg{width:13px;height:13px;color:var(--tx3)}
+.wtag{font-size:10px;color:var(--red);display:flex;align-items:center;gap:3px}
+.wtag svg{width:9px;height:9px}
+/* Mini chart line */
+.mini-chart{flex:1;height:20px;display:flex;align-items:flex-end;justify-content:flex-end}
+.mini-line{width:60px;height:3px;background:var(--red);border-radius:2px;opacity:.7}
+
+/* Register btn */
+.reg-btn{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--bg2);border:1px solid var(--bo2);border-radius:7px;
+  padding:7px 12px;font-size:11.5px;color:var(--tx2);cursor:pointer;
+  width:100%;margin-top:11px;transition:all 150ms;
+}
+.reg-btn:hover{border-color:var(--red);color:var(--tx)}
+.reg-btn svg{width:12px;height:12px;stroke-width:2}
+
+/* Income/expense */
+.badges{display:flex;gap:7px;margin-top:11px}
+.b-inc{background:var(--grna);border:1px solid var(--grnb);color:var(--grn);border-radius:7px;padding:6px 10px;flex:1}
+.b-exp{background:var(--ra);border:1px solid var(--rb);color:var(--red);border-radius:7px;padding:6px 10px;flex:1}
+.blbl{font-size:9.5px;opacity:.6;margin-bottom:2px;line-height:1}
+.bamt{font-size:11.5px;font-weight:500}
+
+/* Circular */
+.circ{display:flex;align-items:center;justify-content:center}
+.circ svg{transform:rotate(-90deg)}
+.cr-bg{fill:none;stroke:var(--bg3);stroke-width:4}
+.cr-fg{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+
+/* ═══ BUTTONS ═══ */
+.btn-red{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--red);color:#fff;border-radius:8px;
+  padding:8px 15px;font-size:12.5px;font-weight:600;
+  transition:background 140ms,transform 110ms;line-height:1;
+}
+.btn-red:hover{background:var(--red2)}
+.btn-red:active{transform:scale(.97)}
+.btn-red svg{width:12px;height:12px;stroke-width:2.2}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:5px;
+  background:transparent;color:var(--tx3);
+  border:1px solid var(--bo2);border-radius:8px;
+  padding:6px 11px;font-size:11.5px;font-weight:500;
+  transition:all 140ms;line-height:1;
+}
+.btn-ghost:hover{border-color:var(--red);color:var(--tx2)}
+.btn-ghost svg{width:11px;height:11px;stroke-width:2.2}
+
+/* ═══ TABS ═══ */
+.tab-row{display:flex;gap:5px;margin-bottom:13px}
+.tab{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;
+  cursor:pointer;transition:all 150ms;border:1px solid transparent;line-height:1;
+}
+.tab svg{width:11px;height:11px;stroke-width:2}
+.tab.on{background:var(--red);color:#fff}
+.tab:not(.on){color:var(--tx3);border-color:var(--bo2)}
+.tab:not(.on):hover{color:var(--tx2);border-color:var(--bo3)}
+
+/* ═══ SEC TITLE ═══ */
+.sec{font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px;line-height:1}
+.sec svg{width:13px;height:13px;stroke-width:1.85}
+.secm{font-size:11px;font-weight:400;color:var(--tx4);margin-left:3px}
+.badge-tiny{font-size:9.5px;color:var(--tx4);padding:2px 7px;background:var(--bg3);border-radius:4px;border:1px solid var(--bo)}
+
+/* ═══ RADAR SECTION ═══ */
+.radar-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.rcard{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px}
+.rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rtitle{font-size:13px;font-weight:600;letter-spacing:-.2px}
+
+/* Stats 2x2 */
+.s4{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.smc{background:var(--bg2);border-radius:7px;padding:9px 11px}
+.smcl{font-size:8.5px;color:var(--tx4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;line-height:1;display:flex;align-items:center;gap:4px}
+.smcl svg{width:9px;height:9px;stroke-width:2.5}
+.smcv{font-size:18px;font-weight:700;letter-spacing:-.4px;line-height:1}
+
+/* ═══ MISSIONS ═══ */
+.miss{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px}
+.miss-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.miss-t{font-size:13px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px}
+.miss-t svg{width:14px;height:14px;stroke-width:1.7}
+.xp-b{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tx4)}
+.xp-b svg{width:11px;height:11px;color:var(--grn);stroke-width:2}
+/* Date nav */
+.date-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dnav{cursor:pointer;color:var(--tx4);font-size:14px;line-height:1;padding:3px;transition:color 140ms;user-select:none}
+.dnav:hover{color:var(--tx3)}
+.date-chip{background:var(--red);color:#fff;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px}
+.add-miss{
+  display:flex;align-items:center;gap:6px;
+  padding:10px 14px;border:1px dashed var(--bo2);border-radius:7px;
+  cursor:pointer;font-size:12px;color:var(--tx4);
+  transition:all 160ms;
+}
+.add-miss:hover{border-color:var(--rc);color:var(--red);background:var(--ra)}
+.add-miss svg{width:12px;height:12px;stroke-width:2}
+
+/* ═══ TREINO ═══ */
+/* Full-width subtab bar */
+.subtab-bar{
+  display:flex;background:var(--bg1);border:1px solid var(--bo);
+  border-radius:8px;overflow:hidden;margin-bottom:16px;
+}
+.st{
+  flex:1;text-align:center;padding:9px 8px;
+  font-size:13px;font-weight:500;cursor:pointer;
+  color:var(--tx3);transition:all 160ms;line-height:1;
+  border-right:1px solid var(--bo);
+}
+.st:last-child{border-right:none}
+.st.on{background:var(--red);color:#fff}
+.st:not(.on):hover{color:var(--tx2);background:var(--bg2)}
+
+/* Freq bar chart */
+.freq-box{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.freq-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.freq-bars{display:flex;align-items:flex-end;gap:4px;height:50px}
+.fbar{flex:1;background:var(--bg3);border-radius:2px;min-height:4px;transition:height 300ms}
+.fbar.a{background:var(--red)}
+
+/* Week */
+.week-scroll{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px}
+.week-scroll::-webkit-scrollbar{display:none}
+.wday{
+  flex-shrink:0;width:68px;
+  background:var(--bg1);border:1px solid var(--bo);
+  border-radius:9px;padding:10px 8px 9px;text-align:center;cursor:pointer;
+  transition:all 160ms;
+}
+.wday.today{border-color:var(--red)}
+.wd-n{font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.2px;line-height:1;margin-bottom:4px}
+.wday.today .wd-n{color:var(--red)}
+.wd-d{font-size:17px;font-weight:700;line-height:1;letter-spacing:-.3px}
+.wday.today .wd-d{color:var(--red)}
+.wd-s{font-size:9.5px;color:var(--tx4);margin-top:4px}
+.wd-dot{width:5px;height:5px;border-radius:50%;background:var(--red);margin:4px auto 0}
+
+/* Muscle */
+.mcard{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px}
+.mvol{text-align:center;margin:8px 0 4px}
+.mvol-l{font-size:8px;color:var(--tx4);text-transform:uppercase;letter-spacing:1.8px;margin-bottom:4px}
+.mvol-v{font-size:28px;font-weight:700;color:var(--red);letter-spacing:-1px;line-height:1;display:inline}
+.mvol-u{font-size:12px;color:var(--tx4);font-weight:400;margin-left:2px}
+.mfigs{display:flex;justify-content:center;gap:36px;padding:12px 0 8px}
+.mfl{font-size:8px;color:var(--tx4);text-transform:uppercase;letter-spacing:1px;text-align:center;margin-bottom:8px}
+.mleg{display:flex;align-items:center;justify-content:center;gap:16px;font-size:10px;color:var(--tx4);margin-top:8px}
+.ml-i{display:flex;align-items:center;gap:5px}
+.ml-ln{width:20px;height:1.5px;border-radius:1px}
+
+/* Volume Semanal section */
+.vol-bar{height:1px;background:var(--bo2);margin:10px 0;position:relative}
+.vol-sec{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:14px 16px;margin-top:12px}
+.vol-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.vol-kg{font-size:15px;font-weight:700;color:var(--tx);letter-spacing:-.3px}
+.vol-days{display:flex;justify-content:space-between;padding:0 2px}
+.vol-day{font-size:10px;color:var(--tx4)}
+
+/* ═══ HABITS ═══ */
+.prog-c{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px;margin-bottom:12px;position:relative;overflow:hidden}
+.prog-title{font-size:13px;font-weight:600;color:var(--red);margin-bottom:12px}
+.prog-pct-abs{position:absolute;top:16px;right:18px;text-align:right}
+.prog-num{font-size:19px;font-weight:700;color:var(--red);letter-spacing:-.3px;line-height:1}
+.prog-lbl{font-size:10px;color:var(--tx4);margin-top:2px}
+
+.hcard{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px}
+.hhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.mnavrow{display:flex;align-items:center;gap:7px}
+.mnav{cursor:pointer;color:var(--tx4);padding:3px 5px;font-size:14px;line-height:1;border-radius:5px;transition:all 140ms;user-select:none}
+.mnav:hover{background:var(--bg3);color:var(--tx3)}
+.mlbl{font-size:12.5px;font-weight:500;letter-spacing:-.15px}
+
+/* Habit table */
+.htbl{width:100%;border-collapse:collapse}
+.htbl th{font-size:9px;color:var(--tx4);font-weight:500;padding:3px 1px;text-align:center;line-height:1;white-space:nowrap}
+.htbl td{padding:2px 1px;vertical-align:middle}
+.ht-n{color:var(--tx2);font-size:11.5px;padding-right:4px!important;white-space:nowrap;letter-spacing:-.1px}
+/* Habit color dot */
+.hdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-right:2px;display:inline-block;vertical-align:middle}
+.ht-p{color:var(--tx4);font-size:9.5px;padding:0 4px!important;white-space:nowrap}
+.hc{
+  width:14px;height:14px;border-radius:50%;
+  border:1.5px solid var(--bo2);margin:0 auto;cursor:pointer;
+  transition:all 160ms;display:flex;align-items:center;justify-content:center;
+}
+.hc:hover{border-color:var(--red);background:var(--ra)}
+.hc.done{background:var(--red);border-color:var(--red)}
+.hc.done svg{display:block!important}
+.hc svg{display:none;width:7px;height:7px;stroke-width:2.8}
+.hc.tod{border-color:var(--red);width:16px;height:16px}
+.hc.tod.done{background:var(--red)}
+.wkh{font-weight:600!important}
+.wkh.cur{color:var(--red)!important}
+.dayh.cur{color:var(--red)!important}
+.daycircle{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--red);display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:700;color:#fff;margin:0 auto;
+}
+
+/* ═══ METAS ═══ */
+.mstat-g{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}
+.msc{background:var(--bg1);border:1px solid var(--bo);border-radius:9px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.msc-ico{width:32px;height:32px;border-radius:8px;background:var(--bg2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.msc-ico svg{width:16px;height:16px;color:var(--tx3);stroke-width:1.75}
+.msc-v{font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1}
+.msc-l{font-size:10px;color:var(--tx4);margin-top:2px}
+
+.pill-t{display:flex;gap:4px;margin-bottom:14px}
+.pt{padding:6px 14px;border-radius:20px;font-size:12.5px;font-weight:500;cursor:pointer;transition:all 150ms;line-height:1}
+.pt.on{background:var(--red);color:#fff}
+.pt:not(.on){color:var(--tx3)}
+
+/* Meta card */
+.meta-card{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:16px 18px;margin-bottom:10px}
+.mc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mc-left{display:flex;align-items:center;gap:10px}
+.mc-ico{width:32px;height:32px;border-radius:8px;background:var(--red-dim,#e8392a22);display:flex;align-items:center;justify-content:center}
+.mc-ico svg{width:16px;height:16px;color:var(--red)}
+.mc-name{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.mc-cat{font-size:10.5px;color:var(--tx4);margin-top:1px}
+.mc-right{display:flex;align-items:center;gap:8px}
+.mc-date{background:var(--bg2);border:1px solid var(--bo2);border-radius:6px;padding:4px 9px;font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:5px}
+.mc-date svg{width:11px;height:11px;stroke-width:1.75;color:var(--tx4)}
+.mc-del{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background 140ms}
+.mc-del:hover{background:var(--bg3)}
+.mc-del svg{width:13px;height:13px;stroke-width:1.75;color:var(--tx4)}
+.mc-days{font-size:11.5px;color:var(--tx3);margin-bottom:8px}
+.mc-progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mc-pct{font-size:11px;color:var(--red);font-weight:600}
+.mc-frac{font-size:11px;color:var(--tx4)}
+.pbar{height:4px;background:var(--bg3);border-radius:2px;margin-bottom:10px}
+.pbar-fill{height:100%;background:var(--red);border-radius:2px}
+.mc-input-row{display:flex;gap:8px}
+.mc-input{
+  flex:1;background:var(--bg2);border:1px solid var(--bo2);
+  border-radius:7px;padding:7px 12px;font-size:12.5px;color:var(--tx);
+  font-family:inherit;outline:none;transition:border-color 140ms;
+}
+.mc-input::placeholder{color:var(--tx4)}
+.mc-input:focus{border-color:var(--red)}
+.btn-save{background:var(--red);color:#fff;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:background 140ms;letter-spacing:.3px}
+.btn-save:hover{background:var(--red2)}
+
+/* ═══ FINANCEIRO ═══ */
+.alert{background:rgba(232,57,42,.07);border:1px solid rgba(232,57,42,.15);border-radius:9px;padding:12px 15px;margin-bottom:18px;position:relative}
+.alert-t{font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.alert-t svg{width:13px;height:13px;color:var(--red);stroke-width:1.85}
+.alert-b{font-size:11.5px;color:var(--tx2);line-height:1.6}
+.alert-x{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--tx4);font-size:16px;transition:color 140ms}
+.alert-x:hover{color:var(--tx3)}
+
+.prow{display:flex;align-items:center;gap:5px;margin-bottom:15px;flex-wrap:wrap}
+.pnav{cursor:pointer;color:var(--tx4);font-size:14px;padding:2px;line-height:1;transition:color 140ms;user-select:none}
+.pnav:hover{color:var(--tx3)}
+.pchip{padding:4px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all 150ms;display:flex;align-items:center;gap:4px;line-height:1}
+.pchip svg{width:11px;height:11px;stroke-width:1.9}
+.pchip.on{background:var(--red);color:#fff}
+.pchip:not(.on){color:var(--tx3)}
+.pchip:not(.on):hover{color:var(--tx2)}
+
+/* Saldo total acumulado */
+.saldo-total{
+  background:var(--bg1);border:1px solid var(--bo);border-radius:10px;
+  padding:22px 20px;text-align:center;margin-bottom:12px;
+}
+.st-label{font-size:9px;color:var(--tx4);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.st-val{font-size:32px;font-weight:700;color:var(--red);letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.st-desc{font-size:11px;color:var(--tx4)}
+
+.visao-label{font-size:9px;color:var(--tx4);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:10px}
+
+/* Budget bar */
+.budget-c{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.bhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.bsub{font-size:11px;color:var(--tx4);margin-bottom:6px}
+.bbar{height:5px;background:var(--bg3);border-radius:3px}
+.bfill{height:100%;background:var(--red);border-radius:3px}
+
+/* Donut chart */
+.donut-wrap{display:flex;align-items:center;justify-content:center;padding:16px 0 8px}
+.donut-legend{display:flex;align-items:center;gap:14px;margin-top:8px}
+.dleg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx3)}
+.dleg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Line chart area */
+.line-chart-wrap{padding:12px 0 8px;position:relative;height:120px}
+.chart-legend{display:flex;align-items:center;gap:14px;margin-top:6px}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--tx3)}
+.cl-line{width:20px;height:1.5px;border-radius:1px}
+
+/* Transactions */
+.tx-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bo)}
+.tx-item:last-child{border-bottom:none}
+.tx-ico{width:34px;height:34px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tx-ico svg{width:16px;height:16px;color:var(--tx3);stroke-width:1.6}
+.tx-info{flex:1}
+.tx-name{font-size:13px;font-weight:500;line-height:1;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.tx-manual{font-size:9px;background:var(--bg3);border:1px solid var(--bo2);color:var(--tx4);padding:1px 5px;border-radius:3px}
+.tx-cat{font-size:10.5px;color:var(--tx4)}
+.tx-amt{font-size:13px;font-weight:600;color:var(--red)}
+
+/* Orcamento por categoria */
+.orc-item{margin-bottom:10px}
+.orc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.orc-name{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2)}
+.orc-val{font-size:11px;color:var(--tx3)}
+.orc-bar{height:3px;background:var(--bg3);border-radius:2px;margin-bottom:3px}
+.orc-fill{height:100%;border-radius:2px}
+
+/* Fatura card */
+.fat-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bo)}
+.fat-item:last-child{border-bottom:none}
+.fat-ico{width:32px;height:32px;border-radius:7px;background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fat-ico svg{width:14px;height:14px;color:var(--tx3);stroke-width:1.65}
+.fat-info{flex:1}
+.fat-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.fat-sub{font-size:10.5px;color:var(--tx4)}
+.fat-vals{text-align:right}
+.fat-val{font-size:12px;font-weight:500}
+
+/* ═══ CALENDAURA ═══ */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-tabs{display:flex;gap:4px}
+.ctab{padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;transition:all 150ms;line-height:1}
+.ctab.on{background:var(--red);color:#fff}
+.ctab:not(.on){color:var(--tx3)}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{cursor:pointer;color:var(--tx3);padding:4px 6px;border-radius:5px;font-size:14px;transition:all 140ms}
+.cal-nav-btn:hover{background:var(--bg2);color:var(--tx2)}
+.cal-month{font-size:13.5px;font-weight:600;letter-spacing:-.2px}
+.cal-grid{background:var(--bg1);border:1px solid var(--bo);border-radius:10px;overflow:hidden}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--bo)}
+.cal-dh{padding:9px 0;text-align:center;font-size:11px;color:var(--tx3);font-weight:500;border-right:1px solid var(--bo)}
+.cal-dh:last-child{border-right:none}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--bo)}
+.cal-week:last-child{border-bottom:none}
+.cal-cell{
+  min-height:88px;padding:7px 8px;border-right:1px solid var(--bo);
+  vertical-align:top;position:relative;cursor:pointer;transition:background 140ms;
+}
+.cal-cell:last-child{border-right:none}
+.cal-cell:hover{background:var(--bg2)}
+.cal-num{font-size:11.5px;color:var(--tx3);line-height:1;margin-bottom:4px}
+.cal-cell.today .cal-num{
+  width:20px;height:20px;background:var(--red);color:#fff;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;
+}
+.cal-cell.outside .cal-num{color:var(--tx4)}
+.cal-event{
+  font-size:10px;color:#fff;padding:2px 6px;border-radius:4px;
+  margin-top:3px;truncate:ellipsis;overflow:hidden;white-space:nowrap;
+  max-width:100%;
+}
+.cal-event.ev-custom{background:#3b82f6}
+.cal-event.ev-treino{background:var(--grn)}
+.cal-legend{display:flex;align-items:center;gap:14px;margin-top:10px}
+.cl2-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx3)}
+.cl2-dot{width:7px;height:7px;border-radius:50%}
+.btn-event{display:inline-flex;align-items:center;gap:5px;background:var(--red);color:#fff;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background 140ms;line-height:1}
+.btn-event svg{width:11px;height:11px;stroke-width:2.2}
+.btn-event:hover{background:var(--red2)}
+
+/* ═══ MODAL OVERLAY ═══ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.72);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;
+  animation:overlayIn 180ms ease both;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal-overlay.hidden{display:none}
+.modal-box{
+  background:#1a1a1a;border:1px solid #2a2a2a;
+  border-radius:14px;padding:24px;
+  width:100%;animation:modalIn 200ms cubic-bezier(.34,1.26,.64,1) both;
+  position:relative;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-box.sm{max-width:420px}
+.modal-box.md{max-width:560px}
+.modal-close{
+  position:absolute;top:14px;right:16px;
+  width:28px;height:28px;border-radius:7px;
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--tx3);font-size:16px;line-height:1;
+  transition:background 140ms,color 140ms;border:1px solid var(--bo2);
+}
+.modal-close:hover{background:var(--bg3);color:var(--tx)}
+.modal-title{font-size:16px;font-weight:700;letter-spacing:-.3px;margin-bottom:20px;color:var(--tx)}
+
+/* PESO modal */
+.peso-spinner{
+  display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px;
+}
+.spin-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--bo2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;color:var(--tx2);font-weight:300;
+  transition:all 150ms;user-select:none;flex-shrink:0;
+}
+.spin-btn:hover{background:var(--bg4);border-color:var(--bo3);color:var(--tx)}
+.spin-btn:active{transform:scale(.93)}
+.spin-val{
+  text-align:center;min-width:80px;
+}
+.spin-num{
+  font-size:44px;font-weight:700;letter-spacing:-2px;line-height:1;
+  border:none;background:transparent;color:var(--tx);font-family:'Inter',sans-serif;
+  width:100px;text-align:center;outline:none;
+}
+.spin-num:focus{color:var(--red)}
+.spin-unit{font-size:11px;color:var(--tx3);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+.spin-divider{width:120px;height:1px;background:var(--bo2);margin:0 auto 4px}
+
+/* Field group */
+.field-group{margin-bottom:14px}
+.field-label{font-size:12px;font-weight:500;color:var(--tx2);margin-bottom:6px;display:block}
+.field-label.required::after{content:" *";color:var(--red)}
+.field-input{
+  width:100%;background:var(--bg2);border:1px solid var(--bo2);border-radius:8px;
+  padding:10px 13px;font-size:13px;color:var(--tx);font-family:'Inter',sans-serif;
+  outline:none;transition:border-color 160ms;
+}
+.field-input:focus{border-color:var(--red)}
+.field-input::placeholder{color:var(--tx4)}
+.field-input.focused{border-color:var(--red)}
+textarea.field-input{resize:none;height:80px;line-height:1.5}
+.field-date{
+  display:flex;align-items:center;gap:8px;
+  width:100%;background:var(--bg2);border:1px solid var(--bo2);border-radius:8px;
+  padding:10px 13px;font-size:13px;color:var(--tx);cursor:pointer;
+  transition:border-color 160ms;
+}
+.field-date:hover{border-color:var(--bo3)}
+.field-date svg{width:14px;height:14px;color:var(--tx3);flex-shrink:0}
+.field-select{
+  width:100%;background:var(--bg2);border:1px solid var(--bo2);border-radius:8px;
+  padding:10px 13px;font-size:13px;color:var(--tx);font-family:'Inter',sans-serif;
+  outline:none;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+  transition:border-color 160ms;
+}
+.field-select:focus{border-color:var(--red);outline:none}
+.field-select option{background:var(--bg2)}
+.field-horario{
+  display:flex;align-items:center;gap:8px;
+  width:100%;background:var(--bg2);border:1px solid var(--bo2);border-radius:8px;
+  padding:10px 13px;font-size:13px;color:var(--tx4);font-family:'Inter',sans-serif;
+}
+.field-horario svg{width:14px;height:14px;color:var(--tx4)}
+
+/* Day pills */
+.days-wrap{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.days-row{display:flex;gap:6px;flex-wrap:wrap}
+.day-pill{
+  padding:6px 13px;border-radius:20px;font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--bo2);color:var(--tx3);
+  background:var(--bg2);transition:all 160ms;line-height:1;
+  user-select:none;
+}
+.day-pill:hover{border-color:var(--bo3);color:var(--tx2)}
+.day-pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.day-pill.on:hover{background:var(--red2)}
+
+/* Cat link */
+.cat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cat-link{font-size:11.5px;color:var(--red);cursor:pointer;transition:opacity 150ms}
+.cat-link:hover{opacity:.7}
+
+/* Modal full-width btn */
+.btn-modal-full{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--red);color:#fff;border-radius:9px;
+  padding:12px 16px;font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:background 140ms,transform 110ms;
+  letter-spacing:-.1px;margin-top:4px;
+}
+.btn-modal-full:hover{background:var(--red2)}
+.btn-modal-full:active{transform:scale(.98)}
+.btn-modal-full svg{width:14px;height:14px;stroke-width:2.5}
+
+/* Date label section */
+.modal-date-section{margin-bottom:18px}
+.modal-date-lbl{font-size:11.5px;color:var(--tx3);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══════════════════════
+     SIDEBAR — icon only
+══════════════════════ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  </div>
+  <div class="sb-nav">
+    <!-- Dashboard -->
+    <div class="ni on" id="ni-dashboard" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+    </div>
+    <!-- Treino -->
+    <div class="ni" id="ni-treino" onclick="nav('treino')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="7" y1="9.5" x2="7" y2="14.5"/><line x1="17" y1="9.5" x2="17" y2="14.5"/></svg>
+    </div>
+    <!-- Tarefas -->
+    <div class="ni" id="ni-tarefas" onclick="nav('tarefas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><line x1="13" y1="7" x2="21" y2="7"/><line x1="13" y1="17" x2="21" y2="17"/></svg>
+    </div>
+    <!-- Metas -->
+    <div class="ni" id="ni-metas" onclick="nav('metas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    </div>
+    <!-- Financeiro -->
+    <div class="ni" id="ni-financeiro" onclick="nav('financeiro')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </div>
+    <!-- Calendaura -->
+    <div class="ni" id="ni-calendario" onclick="nav('calendario')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </div>
+    <!-- Aura AI -->
+    <div class="ni" id="ni-aura-ai" onclick="nav('aura-ai')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+  </div>
+  <!-- More -->
+  <div class="sb-more" id="more-btn" onclick="toggleMore()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+    <div class="more-popup" id="more-popup">
+      <div class="mp-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Perfil
+      </div>
+      <div class="mp-item" onclick="nav('instalar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+        Instalar App
+      </div>
+      <div class="mp-item" onclick="nav('suporte')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor" stroke="none"/></svg>
+        Ajuda
+      </div>
+      <div class="mp-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurações
+      </div>
+      <div class="mp-item danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════
+     MAIN
+═══════════════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="tb-r">
+      <div class="streak"><span class="streak-ico">🔥</span> 1</div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="pg on" id="pg-dashboard">
+      <div class="ph">
+        <div class="ph-row">
+          <div>
+            <span class="ptitle">Dashboard</span>
+            <span class="pgreet">| Olá, RIAN CARLOS</span>
+            <div class="psub">Comfort is the enemy of progress.</div>
+          </div>
+        </div>
+      </div>
+      <div class="g3">
+        <!-- Pilar Físico -->
+        <div class="card">
+          <div class="ch">
+            <div class="clbl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="7" y1="9.5" x2="7" y2="14.5"/><line x1="17" y1="9.5" x2="17" y2="14.5"/></svg>
+              Pilar Físico
+            </div>
+            <div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div class="val">39/100</div>
+          <div class="sub">Score de performance</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+            <div>
+              <div class="wrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+                72 KG
+              </div>
+              <div class="wtag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+                +2 kg
+              </div>
+            </div>
+            <div class="mini-chart"><div class="mini-line"></div></div>
+          </div>
+          <div class="reg-btn" onclick="openPeso()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Registrar peso de hoje
+          </div>
+        </div>
+        <!-- Saldo Atual -->
+        <div class="card">
+          <div class="ch">
+            <div class="clbl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Saldo Atual
+            </div>
+            <div class="cact" onclick="toggleSaldo()" id="eye-btn" title="Ocultar saldo">
+              <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+          </div>
+          <div class="val" id="saldo-val">-R$ 830,00</div>
+          <div style="font-size:10.5px;color:var(--grn);margin-top:2px" id="saldo-pct">+100% <span style="color:var(--tx4)">vs mês passado</span></div>
+          <div class="badges" id="saldo-badges">
+            <div class="b-inc"><div class="blbl">Receita</div><div class="bamt" id="saldo-inc">+R$ 0,00</div></div>
+            <div class="b-exp"><div class="blbl">Despesa</div><div class="bamt" id="saldo-exp">-R$ 830,00</div></div>
+          </div>
+        </div>
+        <!-- Foco Mental -->
+        <div class="card">
+          <div class="ch">
+            <div class="clbl">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor" stroke="none"/></svg>
+              Foco Mental
+            </div>
+            <div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="val">33/100</div>
+              <div class="sub">Score atual</div>
+            </div>
+            <div class="circ">
+              <svg width="52" height="52" viewBox="0 0 52 52">
+                <circle class="cr-bg" cx="26" cy="26" r="20"/>
+                <circle class="cr-fg" cx="26" cy="26" r="20" stroke-dasharray="125.7" stroke-dashoffset="84"/>
+              </svg>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--bo)">
+            <span style="font-size:11.5px;color:var(--tx3)">Tarefas Hoje</span>
+            <span style="font-size:11.5px;color:var(--tx4)">0/8</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radar + Missions -->
+      <div class="radar-grid">
+        <div class="rcard">
+          <div class="rhead">
+            <div class="rtitle">Radar de Performance</div>
+            <span class="badge-tiny">MÊS</span>
+          </div>
+          <div class="tab-row">
+            <div class="tab" onclick="setTab(this,'tab-radar')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Dia
+            </div>
+            <div class="tab on" id="tab-radar-1" onclick="setTab(this,'tab-radar')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Mês
+            </div>
+          </div>
+          <svg width="100%" viewBox="0 0 290 215" style="display:block;margin:0 auto">
+            <g transform="translate(145,115)">
+              <polygon points="0,-80 69,-40 69,40 0,80 -69,40 -69,-40" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+              <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+              <polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+              <polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="none" stroke="#1e1e1e" stroke-width="1"/>
+              <line x1="0" y1="-80" x2="0" y2="80" stroke="#1e1e1e" stroke-width="1"/>
+              <line x1="-69" y1="-40" x2="69" y2="40" stroke="#1e1e1e" stroke-width="1"/>
+              <line x1="-69" y1="40" x2="69" y2="-40" stroke="#1e1e1e" stroke-width="1"/>
+              <!-- Data polygon: Físico=0 top, Produtividade=100 top-right, Mental=30 bottom-right, Financeiro=0 bottom, Disciplina=100 top-left -->
+              <!-- axes: top=Físico(0,-80), top-right=Produtividade(69,-40), bottom-right=Mental(69,40), bottom=Financeiro(0,80), bottom-left=Financeiro(-69,40), top-left=Disciplina(-69,-40) -->
+              <!-- Físico=0 → stay at center top: (0,0) -->
+              <!-- Produtividade=100 → (69,-40) full -->
+              <!-- Mental=30 → 30% of (69,40) = (20.7,12) -->
+              <!-- Financeiro=0 → center: (0,0) -->
+              <!-- Disciplina=100 → (-69,-40) full -->
+              <polygon points="0,0 69,-40 20.7,12 0,0 -69,-40" fill="rgba(232,57,42,0.18)" stroke="#e8392a" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Labels -->
+              <text x="0" y="-90" text-anchor="middle" font-size="9" fill="#444" font-family="Inter,sans-serif">Físico</text>
+              <text x="-78" y="-42" text-anchor="end" font-size="9" fill="#444" font-family="Inter,sans-serif">Disciplina</text>
+              <text x="78" y="-42" text-anchor="start" font-size="9" fill="#444" font-family="Inter,sans-serif">Produtividade</text>
+              <text x="78" y="50" text-anchor="start" font-size="9" fill="#e8392a" font-family="Inter,sans-serif" font-weight="500">Mental</text>
+              <text x="-78" y="50" text-anchor="end" font-size="9" fill="#444" font-family="Inter,sans-serif">Financeiro</text>
+              <!-- Score -->
+              <text x="0" y="8" text-anchor="middle" font-size="32" font-weight="700" fill="#f0f0f0" font-family="Inter,sans-serif" letter-spacing="-1">46</text>
+              <text x="0" y="23" text-anchor="middle" font-size="7.5" fill="#3a3a3a" font-family="Inter,sans-serif" letter-spacing="2.5">SCORE</text>
+            </g>
+          </svg>
+          <div class="s4">
+            <div class="smc"><div class="smcl">FÍSICO</div><div class="smcv">0</div></div>
+            <div class="smc"><div class="smcl">PRODUTIVIDADE</div><div class="smcv">100</div></div>
+            <div class="smc" style="grid-column:1/-1">
+              <div class="smcl" style="color:var(--red)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                MENTAL
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div class="smcv">30</div>
+                <span style="font-size:10px;color:var(--tx4)">Flow Stats</span>
+              </div>
+            </div>
+            <div class="smc"><div class="smcl">FINANCEIRO</div><div class="smcv">0</div></div>
+            <div class="smc"><div class="smcl">DISCIPLINA</div><div class="smcv">100</div></div>
+          </div>
+        </div>
+
+        <!-- Missions -->
+        <div class="miss">
+          <div class="miss-h">
+            <div class="miss-t">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Missões do Dia
+            </div>
+            <div class="xp-b" style="color:var(--grn)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--grn)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              +8 XP
+            </div>
+          </div>
+          <div class="date-nav">
+            <span class="dnav">‹</span>
+            <span class="date-chip">Hoje</span>
+            <span class="dnav">›</span>
+          </div>
+          <div class="add-miss" onclick="openTarefa()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Adicionar Missão
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TREINO ══ -->
+    <div class="pg" id="pg-treino">
+      <div class="ph">
+        <div class="ptitle">Pilar Físico</div>
+        <div class="psub">Treino e performance</div>
+      </div>
+      <div class="g3">
+        <div class="card">
+          <div class="clbl" style="margin-bottom:10px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="7" y1="9.5" x2="7" y2="14.5"/><line x1="17" y1="9.5" x2="17" y2="14.5"/></svg>
+            Score Físico
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div class="val">39/100</div><div class="sub">Sem dados ainda</div></div>
+            <div class="circ">
+              <svg width="48" height="48" viewBox="0 0 48 48">
+                <circle class="cr-bg" cx="24" cy="24" r="18" stroke-width="4"/>
+                <circle class="cr-fg" cx="24" cy="24" r="18" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="69"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="clbl" style="margin-bottom:10px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            Peso Atual
+          </div>
+          <div class="wrow" style="font-size:14px;font-weight:700;margin-bottom:3px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            72 KG
+          </div>
+          <div class="wtag" style="font-size:10.5px;margin-bottom:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" width="10" height="10"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            +2 kg
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+            <div class="mini-line" style="width:80px;height:2px"></div>
+          </div>
+          <div class="reg-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Registrar peso de hoje
+          </div>
+        </div>
+        <div class="card">
+          <div class="clbl" style="margin-bottom:10px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Volume Semanal
+          </div>
+          <div class="val">0</div>
+          <div class="sub">sem treinos</div>
+          <div style="height:2px;background:var(--red);opacity:.6;width:40%;margin-top:12px;border-radius:1px"></div>
+        </div>
+      </div>
+
+      <div class="subtab-bar">
+        <div class="st on" onclick="setST(this)">Dashboard</div>
+        <div class="st" onclick="setST(this)">Rotinas</div>
+        <div class="st" onclick="setST(this)">Estatísticas</div>
+      </div>
+
+      <!-- Frequência -->
+      <div class="freq-box">
+        <div class="freq-head">
+          <div class="sec">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Frequência Mensal
+          </div>
+          <span style="font-size:9.5px;color:var(--tx4)">8d • 8% Maio 2026</span>
+        </div>
+        <div class="freq-bars" id="freq-bars"></div>
+      </div>
+
+      <!-- Week -->
+      <div class="week-scroll">
+        <div class="wday today">
+          <div class="wd-n">Dom</div>
+          <div class="wd-d">10</div>
+          <div class="wd-dot"></div>
+        </div>
+        <div class="wday"><div class="wd-n">Seg</div><div class="wd-d">11</div><div class="wd-s">Rest</div></div>
+        <div class="wday"><div class="wd-n">Ter</div><div class="wd-d">12</div><div class="wd-s">Rest</div></div>
+        <div class="wday"><div class="wd-n">Qua</div><div class="wd-d">13</div><div class="wd-s">Rest</div></div>
+        <div class="wday"><div class="wd-n">Qui</div><div class="wd-d">14</div><div class="wd-s">Rest</div></div>
+        <div class="wday"><div class="wd-n">Sex</div><div class="wd-d">15</div><div class="wd-s">Rest</div></div>
+        <div class="wday"><div class="wd-n">Sáb</div><div class="wd-d">16</div><div class="wd-s">Rest</div></div>
+      </div>
+
+      <!-- Muscle -->
+      <div class="mcard">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <div class="sec">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="7" y1="9.5" x2="7" y2="14.5"/><line x1="17" y1="9.5" x2="17" y2="14.5"/></svg>
+            Mapa Muscular
+          </div>
+          <span class="secm">Últimos 7 dias</span>
+        </div>
+        <div class="mvol">
+          <div class="mvol-l">Volume Total · 7 Dias</div>
+          <span class="mvol-v">0</span><span class="mvol-u">KG</span>
+        </div>
+        <div style="font-size:9px;color:var(--tx4);text-transform:uppercase;letter-spacing:1.5px;display:flex;justify-content:center;gap:120px;margin-bottom:4px">
+          <span>Anterior</span><span>Posterior</span>
+        </div>
+        <div class="mfigs">
+          <div>
+            <svg width="80" height="180" viewBox="0 0 80 180">
+              <g fill="none" stroke="#2a2a2a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="40" cy="13" rx="10" ry="12"/>
+                <path d="M29 24 C25 26 24 32 24 38 L22 68 C21 73 26 74 31 74 L49 74 C54 74 59 73 58 68 L56 38 C56 32 55 26 51 24"/>
+                <line x1="40" y1="26" x2="40" y2="72" stroke="#222" stroke-width=".7"/>
+                <line x1="24" y1="40" x2="56" y2="40" stroke="#222" stroke-width=".7"/>
+                <line x1="24" y1="54" x2="56" y2="54" stroke="#222" stroke-width=".7"/>
+                <line x1="24" y1="66" x2="56" y2="66" stroke="#222" stroke-width=".7"/>
+                <path d="M24 35 C18 34 13 38 12 44 L11 56 C10 62 14 65 20 63 L24 61"/>
+                <path d="M56 35 C62 34 67 38 68 44 L69 56 C70 62 66 65 60 63 L56 61"/>
+                <path d="M31 74 L29 114 C28 122 32 126 37 126"/>
+                <path d="M49 74 L51 114 C52 122 48 126 43 126"/>
+                <path d="M37 126 L35 152 C34 158 37 162 40 162"/>
+                <path d="M43 126 L45 152 C46 158 43 162 40 162"/>
+                <ellipse cx="36" cy="162" rx="6" ry="4"/>
+                <ellipse cx="44" cy="162" rx="6" ry="4"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <svg width="80" height="180" viewBox="0 0 80 180">
+              <g fill="none" stroke="#2a2a2a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="40" cy="13" rx="10" ry="12"/>
+                <path d="M29 24 C25 26 24 32 24 38 L22 68 C21 73 26 74 31 74 L49 74 C54 74 59 73 58 68 L56 38 C56 32 55 26 51 24"/>
+                <line x1="40" y1="26" x2="40" y2="72" stroke="#222" stroke-width=".7"/>
+                <line x1="24" y1="42" x2="56" y2="42" stroke="#222" stroke-width=".7"/>
+                <line x1="24" y1="58" x2="56" y2="58" stroke="#222" stroke-width=".7"/>
+                <path d="M24 35 C18 34 13 38 12 44 L11 56 C10 62 14 65 20 63 L24 61"/>
+                <path d="M56 35 C62 34 67 38 68 44 L69 56 C70 62 66 65 60 63 L56 61"/>
+                <path d="M31 74 L29 114 C28 122 32 126 37 126"/>
+                <path d="M49 74 L51 114 C52 122 48 126 43 126"/>
+                <path d="M37 126 L35 152 C34 158 37 162 40 162"/>
+                <path d="M43 126 L45 152 C46 158 43 162 40 162"/>
+                <ellipse cx="36" cy="162" rx="6" ry="4"/>
+                <ellipse cx="44" cy="162" rx="6" ry="4"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="mleg">
+          <div class="ml-i">— Inativo</div>
+          <div class="ml-i"><div class="ml-ln" style="background:rgba(232,57,42,.4)"></div> Leve</div>
+          <div class="ml-i"><div class="ml-ln" style="background:var(--red)"></div> Intenso</div>
+        </div>
+      </div>
+
+      <!-- Volume Semanal -->
+      <div class="vol-sec">
+        <div class="vol-head">
+          <div class="sec">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/><line x1="1" y1="21" x2="23" y2="21"/></svg>
+            Volume Semanal
+          </div>
+          <span class="vol-kg">0 KG</span>
+        </div>
+        <div style="height:50px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--bo);margin-bottom:6px"></div>
+        <div class="vol-days">
+          <span class="vol-day">Dom</span><span class="vol-day">Seg</span><span class="vol-day">Ter</span>
+          <span class="vol-day">Qua</span><span class="vol-day">Qui</span><span class="vol-day">Sex</span><span class="vol-day">Sáb</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAREFAS ══ -->
+    <div class="pg" id="pg-tarefas">
+      <div class="ph">
+        <div class="ptitle">Tarefas Diárias</div>
+        <div class="psub">Sua central de execução diária — hábitos, consistência e progresso.</div>
+      </div>
+      <div class="prog-c">
+        <div class="prog-title">Progresso Geral dos Hábitos</div>
+        <div class="prog-pct-abs"><div class="prog-num">0%</div><div class="prog-lbl">Hoje</div></div>
+        <svg width="100%" height="100" viewBox="0 0 860 100" preserveAspectRatio="none">
+          <text x="4" y="16" fill="#282828" font-size="8.5" font-family="Inter">100%</text>
+          <text x="4" y="41" fill="#282828" font-size="8.5" font-family="Inter">75%</text>
+          <text x="4" y="66" fill="#282828" font-size="8.5" font-family="Inter">50%</text>
+          <text x="4" y="91" fill="#282828" font-size="8.5" font-family="Inter">25%</text>
+          <line x1="0" y1="16" x2="860" y2="16" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="0" y1="41" x2="860" y2="41" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="0" y1="66" x2="860" y2="66" stroke="#1a1a1a" stroke-width="1"/>
+          <line x1="0" y1="91" x2="860" y2="91" stroke="#1a1a1a" stroke-width="1"/>
+          <!-- week separators -->
+          <line x1="172" y1="0" x2="172" y2="100" stroke="#1e1e1e" stroke-width="1" stroke-dasharray="2.5,2"/>
+          <line x1="344" y1="0" x2="344" y2="100" stroke="#1e1e1e" stroke-width="1" stroke-dasharray="2.5,2"/>
+          <line x1="516" y1="0" x2="516" y2="100" stroke="#1e1e1e" stroke-width="1" stroke-dasharray="2.5,2"/>
+          <line x1="688" y1="0" x2="688" y2="100" stroke="#1e1e1e" stroke-width="1" stroke-dasharray="2.5,2"/>
+          <line x1="860" y1="0" x2="860" y2="100" stroke="#1e1e1e" stroke-width="1" stroke-dasharray="2.5,2"/>
+          <!-- flat line at bottom, today marker -->
+          <path d="M0,96 L350,96 L350,96" fill="none" stroke="#e8392a" stroke-width="1.5"/>
+          <circle cx="350" cy="96" r="3.5" fill="#e8392a"/>
+          <line x1="350" y1="0" x2="350" y2="96" stroke="#e8392a" stroke-width="1" stroke-dasharray="2.5,2" opacity=".5"/>
+        </svg>
+        <!-- Day labels -->
+        <div style="display:flex;justify-content:space-between;padding:4px 0 0;font-size:8.5px;color:var(--tx4)">
+          <span>S</span><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span>
+          <span>S</span><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span>
+          <span style="color:var(--red)">S</span>
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+          <span>D</span><span>S</span>
+        </div>
+      </div>
+
+      <div class="hcard">
+        <div class="hhead">
+          <div class="sec">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Grade de Hábitos
+          </div>
+          <div style="display:flex;align-items:center;gap:7px">
+            <div class="mnavrow">
+              <span class="mnav">‹</span>
+              <span class="mlbl">Maio 2026</span>
+              <span class="mnav">›</span>
+            </div>
+            <button class="btn-red" style="padding:7px 13px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Adicionar
+            </button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="htbl" id="htbl"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ METAS ══ -->
+    <div class="pg" id="pg-metas">
+      <div class="ph">
+        <div class="ph-row">
+          <div>
+            <div class="ptitle">Metas & Objetivos</div>
+            <div class="psub">Defina, acompanhe e conquiste seus objetivos</div>
+          </div>
+          <button class="btn-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova Meta</button>
+        </div>
+      </div>
+      <div class="mstat-g">
+        <div class="msc"><div class="msc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div><div class="msc-l">Ativas</div><div class="msc-v">1</div></div></div>
+        <div class="msc"><div class="msc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div><div><div class="msc-l">Concluídas</div><div class="msc-v">0</div></div></div>
+        <div class="msc"><div class="msc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><div><div class="msc-l">Progresso Global</div><div class="msc-v">0%</div></div></div>
+      </div>
+      <div class="pill-t">
+        <div class="pt on">Ativas (1)</div>
+        <div class="pt">Concluídas (0)</div>
+      </div>
+      <!-- Meta card: CARRO -->
+      <div class="meta-card">
+        <div class="mc-head">
+          <div class="mc-left">
+            <div class="mc-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div>
+              <div class="mc-name">CARRO</div>
+              <div class="mc-cat">outro</div>
+            </div>
+          </div>
+          <div class="mc-right">
+            <div class="mc-date">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              22/04/2027
+            </div>
+            <div class="mc-del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+          </div>
+        </div>
+        <div class="mc-days">346 dia(s) restante(s)</div>
+        <div class="mc-progress">
+          <span class="mc-pct">0%</span>
+          <span class="mc-frac">0 / 180</span>
+        </div>
+        <div class="pbar"><div class="pbar-fill" style="width:0%"></div></div>
+        <div class="mc-input-row">
+          <input class="mc-input" type="text" placeholder="Atualizar (valor)"/>
+          <button class="btn-save">SALVAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FINANCEIRO ══ -->
+    <div class="pg" id="pg-financeiro">
+      <div class="alert" id="alert-fin">
+        <div class="alert-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="var(--red)" stroke="none"/></svg> Atualização na lógica de saldo</div>
+        <div class="alert-b">Atualizamos o cálculo do seu saldo para refletir o funcionamento real de um banco. Agora, gastos no cartão de crédito não são mais descontados diretamente do seu saldo — eles aparecem apenas na fatura do cartão. Seu saldo principal só é impactado quando você paga a fatura. Por isso, você pode notar uma diferença no valor exibido.</div>
+        <div class="alert-x" onclick="document.getElementById('alert-fin').style.display='none'">×</div>
+      </div>
+      <div class="ph">
+        <div class="ph-row">
+          <div><div class="ptitle">Financeiro</div><div class="psub">Gestão patrimonial completa</div></div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <button class="btn-ghost" style="padding:7px 9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            <button class="btn-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Nova Transação</button>
+          </div>
+        </div>
+      </div>
+      <div class="prow">
+        <span class="pnav">‹</span>
+        <div class="pchip on">Maio 2026</div>
+        <span class="pnav">›</span>
+        <div class="pchip">3 Meses</div>
+        <div class="pchip">Este Ano</div>
+        <div class="pchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Personalizado</div>
+      </div>
+      <!-- Saldo total -->
+      <div class="saldo-total">
+        <div class="st-label">Saldo Total Acumulado</div>
+        <div class="st-val">-R$ 19.560,00</div>
+        <div class="st-desc">Receitas – Despesas de todo o histórico</div>
+      </div>
+      <!-- Visão mensal -->
+      <div class="visao-label">Visão Mensal</div>
+      <div class="g4">
+        <div class="card"><div class="ch"><div class="clbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Entradas</div><div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div></div><div class="val-md">R$ 0,00</div><div style="font-size:10.5px;color:var(--grn)">+12.5% <span style="color:var(--tx4)">Últimos 30 dias</span></div></div>
+        <div class="card"><div class="ch"><div class="clbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg> Saídas</div><div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div></div><div class="val-md">R$ 830,00</div></div>
+        <div class="card"><div class="ch"><div class="clbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Saldo</div><div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div></div><div class="val-md">-R$ 830,00</div></div>
+        <div class="card"><div class="ch"><div class="clbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Reserva</div><div class="cact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div></div><div class="val-md">R$ 0,00</div></div>
+      </div>
+      <!-- Budget -->
+      <div class="budget-c">
+        <div class="bhead">
+          <div class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Orçamento Mensal</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx4)">83% <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        </div>
+        <div class="bsub">R$ 830,00 gastos de R$ 1.000,00</div>
+        <div class="bbar"><div class="bfill" style="width:83%;background:var(--red)"></div></div>
+      </div>
+      <!-- Charts row -->
+      <div class="g2" style="margin-bottom:12px">
+        <div class="card">
+          <div style="font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px;margin-bottom:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" stroke-width="1.85"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            Gastos por Categoria
+          </div>
+          <div class="donut-wrap">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="42" fill="none" stroke="#ccc" stroke-width="18" stroke-dasharray="252" stroke-dashoffset="15"/>
+              <circle cx="60" cy="60" r="42" fill="none" stroke="#ec4899" stroke-width="18" stroke-dasharray="252" stroke-dashoffset="237" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="28" fill="var(--bg1)"/>
+            </svg>
+          </div>
+          <div class="donut-legend">
+            <div class="dleg-item"><div class="dleg-dot" style="background:#ccc"></div> Outros</div>
+            <div class="dleg-item"><div class="dleg-dot" style="background:#ec4899"></div> Lazer</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px;margin-bottom:12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" stroke-width="1.85"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Evolução do Período
+          </div>
+          <div style="height:110px;position:relative">
+            <svg width="100%" height="110" viewBox="0 0 300 110" preserveAspectRatio="none">
+              <path d="M0,100 C20,95 40,80 60,60 C80,40 100,20 120,15 C140,10 160,25 180,50 C200,75 220,95 240,100 L280,100 L300,100" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <path d="M0,100 L280,100 L300,100" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" opacity=".4"/>
+              <!-- dots -->
+              <circle cx="0" cy="100" r="3" fill="#555"/>
+              <circle cx="75" cy="35" r="3" fill="#555"/>
+              <circle cx="150" cy="15" r="3" fill="#555"/>
+              <circle cx="225" cy="62" r="3" fill="#555"/>
+              <circle cx="300" cy="100" r="3" fill="#555"/>
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--tx4);padding-top:2px">
+              <span>Sem 1</span><span>Sem 2</span><span>Sem 3</span><span>Sem 4</span><span>Sem 5</span>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <div class="cl-item"><div class="cl-line" style="background:#555"></div> Entradas</div>
+            <div class="cl-item"><div class="cl-line" style="background:#555;opacity:.5"></div> Saídas</div>
+          </div>
+        </div>
+      </div>
+      <!-- Transactions + Orc por categoria -->
+      <div class="g2">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" stroke-width="1.85"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Transações do Período
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bo2);border-radius:6px;padding:5px 9px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" stroke-width="2" style="color:var(--tx4)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span style="font-size:11px;color:var(--tx4)">Buscar...</span>
+            </div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" stroke-width="1.65"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3m4 14H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2z"/></svg></div>
+            <div class="tx-info">
+              <div class="tx-name">moto <span class="tx-manual">Manual</span></div>
+              <div class="tx-cat">Outros • 21 mai</div>
+            </div>
+            <div class="tx-amt">-R$ 800,00</div>
+          </div>
+          <div class="tx-item">
+            <div class="tx-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" stroke-width="1.65"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="tx-info">
+              <div class="tx-name">netflix <span class="tx-manual">Manual</span></div>
+              <div class="tx-cat">Lazer • 21 mai</div>
+            </div>
+            <div class="tx-amt">-R$ 30,00</div>
+          </div>
+        </div>
+        <div>
+          <!-- Orc por categoria -->
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px;margin-bottom:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" stroke-width="1.85"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              Orçamento por Categoria
+            </div>
+            <div class="orc-item">
+              <div class="orc-head">
+                <div class="orc-name"><div class="dleg-dot" style="background:#ccc;width:8px;height:8px;border-radius:50%"></div> Outros</div>
+                <div class="orc-val">R$ 800,00 / 80%</div>
+              </div>
+              <div class="orc-bar"><div class="orc-fill" style="width:80%;background:#ccc"></div></div>
+            </div>
+            <div class="orc-item">
+              <div class="orc-head">
+                <div class="orc-name"><div class="dleg-dot" style="background:#ec4899;width:8px;height:8px;border-radius:50%"></div> Lazer</div>
+                <div class="orc-val">R$ 30,00 / 3%</div>
+              </div>
+              <div class="orc-bar"><div class="orc-fill" style="width:3%;background:#ec4899"></div></div>
+            </div>
+          </div>
+          <!-- Faturas de cartão -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="font-size:12.5px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:5px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" stroke-width="1.85"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Faturas de Cartão
+              </div>
+              <span style="font-size:11.5px;color:var(--red);cursor:pointer">+ Novo</span>
+            </div>
+            <div class="fat-item">
+              <div class="fat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" stroke-width="1.65"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+              <div class="fat-info">
+                <div class="fat-name">nubank</div>
+                <div class="fat-sub">Fecha dia 27 • Vence dia 7</div>
+                <div style="font-size:10px;color:var(--tx4)">Fatura aberta</div>
+              </div>
+              <div class="fat-vals">
+                <div class="fat-val">R$ 0,00 / R$ 2.000,00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CALENDAURA ══ -->
+    <div class="pg" id="pg-calendario">
+      <div class="ph">
+        <div class="ph-row">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="ptitle">Calendaura</span>
+            </div>
+            <div class="psub">Sua agenda inteligente integrada</div>
+          </div>
+          <button class="btn-event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Evento</button>
+        </div>
+      </div>
+      <div class="cal-head">
+        <div class="cal-tabs">
+          <div class="ctab on">Mês</div>
+          <div class="ctab">Semana</div>
+        </div>
+        <div class="cal-nav">
+          <span class="cal-nav-btn">‹</span>
+          <span class="cal-month">Maio 2026</span>
+          <span class="cal-nav-btn">›</span>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend" style="margin-top:10px">
+        <div class="cl2-item"><div class="cl2-dot" style="background:#3b82f6"></div> Evento Customizado</div>
+        <div class="cl2-item"><div class="cl2-dot" style="background:var(--grn)"></div> Treino</div>
+      </div>
+    </div>
+
+    <!-- ══ AURA AI ══ -->
+    <div class="pg" id="pg-aura-ai">
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;text-align:center">
+        <div style="width:58px;height:58px;border-radius:50%;background:var(--ra);border:1px solid var(--rb);display:flex;align-items:center;justify-content:center;margin-bottom:15px">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:6px">Aura AI</div>
+        <div style="font-size:12.5px;color:var(--tx3);max-width:270px;line-height:1.6;margin-bottom:16px">Seu assistente pessoal de alta performance.</div>
+        <span style="background:var(--red);color:#fff;font-size:9.5px;font-weight:700;padding:4px 11px;border-radius:4px;letter-spacing:.5px">BETA — Em breve</span>
+      </div>
+    </div>
+
+    <!-- ══ INSTALAR ══ -->
+    <div class="pg" id="pg-instalar">
+      <div style="max-width:460px;margin:0 auto;text-align:center">
+        <div style="width:64px;height:64px;border-radius:18px;background:var(--ra);border:1px solid var(--rb);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="17" r="1" fill="var(--red)" stroke="none"/></svg>
+        </div>
+        <div style="font-size:19px;font-weight:700;margin-bottom:6px">Instalar Auralab</div>
+        <div style="font-size:12.5px;color:var(--tx3);margin-bottom:20px;line-height:1.6">Tenha acesso rápido ao seu assistente pessoal<br>direto da tela inicial.</div>
+        <div class="card" style="text-align:left;margin-bottom:9px">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:10px">🍎 iOS</div>
+          <div style="display:flex;gap:9px;margin-bottom:6px;font-size:12px;color:var(--tx3)"><div style="width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:8.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">1</div>Abra o <strong>Auralab</strong> no Safari.</div>
+          <div style="display:flex;gap:9px;margin-bottom:6px;font-size:12px;color:var(--tx3)"><div style="width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:8.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">2</div>Toque nos <strong>três pontinhos</strong> no canto inferior.</div>
+          <div style="display:flex;gap:9px;margin-bottom:6px;font-size:12px;color:var(--tx3)"><div style="width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:8.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">3</div>Acesse <strong>Compartilhar</strong>.</div>
+          <div style="display:flex;gap:9px;font-size:12px;color:var(--tx3)"><div style="width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font-size:8.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px">4</div>Clique em <strong>Adicionar à Tela de Início</strong>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SUPORTE / AJUDA ══ -->
+    <div class="pg" id="pg-suporte">
+      <div class="ph"><div class="ptitle-plain">Suporte</div><div class="psub">Precisa de ajuda? Estamos aqui para você.</div></div>
+      <div class="card" style="display:flex;align-items:center;gap:13px;margin-bottom:10px">
+        <div style="width:38px;height:38px;border-radius:50%;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">WhatsApp</div><div style="font-size:11.5px;color:var(--tx3)">Fale diretamente com o Fundador</div></div>
+        <button style="background:#128C7E;color:#fff;border-radius:7px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background 140ms" onmouseover="this.style.background='#0e7a6e'" onmouseout="this.style.background='#128C7E'">Abrir</button>
+      </div>
+      <div class="card">
+        <div style="font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;padding-bottom:11px;border-bottom:1px solid var(--bo);margin-bottom:2px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="var(--red)" stroke="none"/></svg>
+          Perguntas frequentes
+        </div>
+        <div onclick="this.querySelector('.fa').style.display=this.querySelector('.fa').style.display==='block'?'none':'block'" style="cursor:pointer;padding:12px 0;border-bottom:1px solid var(--bo)">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx3)">Como altero meu plano?<span style="color:var(--tx4)">▾</span></div>
+          <div class="fa" style="display:none;font-size:11.5px;color:var(--tx4);margin-top:6px;line-height:1.6">Acesse as configurações da sua conta e selecione "Planos e Assinatura".</div>
+        </div>
+        <div onclick="this.querySelector('.fa').style.display=this.querySelector('.fa').style.display==='block'?'none':'block'" style="cursor:pointer;padding:12px 0;border-bottom:1px solid var(--bo)">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx3)">Esqueci minha senha, o que faço?<span style="color:var(--tx4)">▾</span></div>
+          <div class="fa" style="display:none;font-size:11.5px;color:var(--tx4);margin-top:6px;line-height:1.6">Na tela de login, clique em "Esqueci minha senha" e siga as instruções.</div>
+        </div>
+        <div onclick="this.querySelector('.fa').style.display=this.querySelector('.fa').style.display==='block'?'none':'block'" style="cursor:pointer;padding:12px 0">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx3)">Posso cancelar a qualquer momento?<span style="color:var(--tx4)">▾</span></div>
+          <div class="fa" style="display:none;font-size:11.5px;color:var(--tx4);margin-top:6px;line-height:1.6">Sim! Cancelamento imediato, sem multas.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<!-- ══════════════════════════════
+     MODAL: REGISTRAR PESO
+══════════════════════════════ -->
+<div class="modal-overlay hidden" id="modal-peso" onclick="closePesoOnBg(event)">
+  <div class="modal-box sm">
+    <button class="modal-close" onclick="closePeso()">×</button>
+    <div class="modal-title">Registrar Peso</div>
+
+    <div class="peso-spinner">
+      <div class="spin-btn" onclick="changePeso(-1)" id="btn-minus">−</div>
+      <div class="spin-val">
+        <div class="spin-divider"></div>
+        <input class="spin-num" type="number" id="peso-val" value="72" min="1" max="300" step="0.1" onchange="formatPeso()"/>
+        <div class="spin-divider" style="margin-top:4px"></div>
+        <div class="spin-unit">KG</div>
+      </div>
+      <div class="spin-btn" onclick="changePeso(1)" id="btn-plus">+</div>
+    </div>
+
+    <div class="modal-date-lbl">Data</div>
+    <div class="field-date" onclick="document.getElementById('peso-date-input').showPicker()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="peso-date-display">10 de maio de 2026</span>
+      <input type="date" id="peso-date-input" value="2026-05-10" style="position:absolute;opacity:0;pointer-events:none" onchange="updatePesoDate(this.value)"/>
+    </div>
+
+    <div style="margin-top:18px">
+      <button class="btn-modal-full" onclick="salvarPeso()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODAL: NOVA TAREFA / MISSÃO
+══════════════════════════════ -->
+<div class="modal-overlay hidden" id="modal-tarefa" onclick="closeTarefaOnBg(event)">
+  <div class="modal-box md">
+    <button class="modal-close" onclick="closeTarefa()">×</button>
+    <div class="modal-title">Nova Tarefa</div>
+
+    <div class="field-group">
+      <label class="field-label required">Nome da tarefa</label>
+      <input class="field-input focused" type="text" id="tarefa-nome" placeholder="Ex: Enviar relatório, Pagar conta..." autofocus/>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Descrição (opcional)</label>
+      <textarea class="field-input" id="tarefa-desc" placeholder="Descrição breve..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Horário (HH:MM)</label>
+      <div class="field-horario">
+        <span style="flex:1;color:var(--tx4)">--:--</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-bottom:12px">
+      <div class="cat-row">
+        <label class="field-label" style="margin-bottom:0">Categoria</label>
+        <span class="cat-link">+ Nova Categoria</span>
+      </div>
+      <select class="field-select" id="tarefa-cat">
+        <option>Produtividade</option>
+        <option>Saúde</option>
+        <option>Finanças</option>
+        <option>Aprendizado</option>
+        <option>Pessoal</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" style="margin-bottom:2px">Dias da semana</label>
+      <div style="font-size:11px;color:var(--tx4);margin-bottom:8px">Deixe vazio para hoje</div>
+      <div class="days-wrap">
+        <div class="days-row">
+          <div class="day-pill" onclick="toggleDay(this)">Seg-Sex</div>
+          <div class="day-pill" onclick="toggleDay(this)">Fim de semana</div>
+          <div class="day-pill" onclick="toggleDay(this)">Todos</div>
+        </div>
+        <div class="days-row">
+          <div class="day-pill" onclick="toggleDay(this)">Dom</div>
+          <div class="day-pill" onclick="toggleDay(this)">Seg</div>
+          <div class="day-pill" onclick="toggleDay(this)">Ter</div>
+          <div class="day-pill" onclick="toggleDay(this)">Qua</div>
+          <div class="day-pill" onclick="toggleDay(this)">Qui</div>
+          <div class="day-pill" onclick="toggleDay(this)">Sex</div>
+          <div class="day-pill" onclick="toggleDay(this)">Sáb</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-modal-full" onclick="criarTarefa()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Criar tarefa
+    </button>
+  </div>
+</div>
+<script>
+/* Habits */
+const HABITS=[
+  {name:'Teste',pct:'0%',color:'#e8392a'},
+  {name:'Ler 20 páginas',pct:'0%',color:'#3b82f6'},
+  {name:'hoje',pct:'0%',color:'#22c55e'},
+  {name:'Acordar às 5h',pct:'0%',color:'#f59e0b'},
+  {name:'Treinar',pct:'0%',color:'#8b5cf6'},
+  {name:'Meditar 10 min',pct:'0%',color:'#06b6d4'},
+  {name:'Beber 2L de água',pct:'0%',color:'#10b981'},
+  {name:'Estudar 1 hora',pct:'0%',color:'#f97316'},
+  {name:'Sem redes sociais até 12h',pct:'0%',color:'#ec4899'},
+  {name:'Dormir antes das 23h',pct:'0%',color:'#a78bfa'},
+];
+const TOD=10;
+const CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+function buildHabits(){
+  const days=Array.from({length:31},(_,i)=>i+1);
+  const WEEKS=[{label:'Semana 1',s:1,e:7},{label:'Semana 2',s:8,e:14},{label:'Semana 3',s:15,e:21},{label:'Semana 4',s:22,e:28},{label:'Semana 5',s:29,e:31}];
+  let h=`<thead><tr>
+    <th style="text-align:left;min-width:150px;padding:0 0 5px;font-size:9.5px;color:var(--tx3)">Hábito</th>
+    <th style="min-width:28px"></th>
+    ${WEEKS.map((w,wi)=>`<th colspan="${w.e-w.s+1}" class="wkh${wi===1?' cur':''}" style="text-align:center;padding-bottom:3px">${w.label}</th>`).join('')}
+  </tr><tr>
+    <th></th><th></th>
+    ${days.map(d=>`<th class="${d===TOD?'dayh cur':'dayh'}" style="text-align:center;padding:0 1px;font-size:9px">${String(d).padStart(2,'0')}</th>`).join('')}
+  </tr></thead><tbody>`;
+  HABITS.forEach(h2=>{
+    h+=`<tr>
+      <td class="ht-n"><span class="hdot" style="background:${h2.color}"></span>${h2.name}</td>
+      <td class="ht-p">${h2.pct}</td>
+      ${days.map(d=>{
+        const tod=d===TOD;
+        return `<td><div class="hc${tod?' tod':''}" onclick="this.classList.toggle('done');this.innerHTML=this.classList.contains('done')?'${CHECK}':''"></div></td>`;
+      }).join('')}
+    </tr>`;
+  });
+  document.getElementById('htbl').innerHTML=h+`</tbody>`;
+}
+
+/* Calendar */
+function buildCal(){
+  const DAYS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  // May 2026: starts on Friday (index 4 in Mon-Sun week)
+  const EVENTS={10:[{text:'reunião',cls:'ev-custom'}]};
+  let g=`<div class="cal-days-header">${DAYS.map(d=>`<div class="cal-dh">${d}</div>`).join('')}</div>`;
+  // May 1 2026 = Friday → index 4 (0=Mon)
+  const startOffset=4;
+  const totalDays=31;
+  let cells=[];
+  // prev month days
+  for(let i=0;i<startOffset;i++){
+    const d=27+i;
+    cells.push({d,out:true,evs:[]});
+  }
+  for(let d=1;d<=totalDays;d++){
+    cells.push({d,out:false,evs:EVENTS[d]||[]});
+  }
+  // fill remaining
+  let rem=(7-(cells.length%7))%7;
+  for(let i=1;i<=rem;i++) cells.push({d:i,out:true,evs:[]});
+  // build weeks
+  for(let w=0;w<cells.length/7;w++){
+    g+=`<div class="cal-week">`;
+    for(let c=0;c<7;c++){
+      const cell=cells[w*7+c];
+      const isTod=!cell.out&&cell.d===10;
+      g+=`<div class="cal-cell${cell.out?' outside':''}${isTod?' today':''}">
+        <div class="cal-num">${cell.d}</div>
+        ${cell.evs.map(e=>`<div class="cal-event ${e.cls}">${e.text}</div>`).join('')}
+      </div>`;
+    }
+    g+=`</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=g;
+}
+
+/* Freq bars */
+function buildFreq(){
+  const heights=[4,4,4,4,8,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4];
+  heights[9]=24;heights[0]=4;
+  document.getElementById('freq-bars').innerHTML=
+    heights.map((h,i)=>`<div class="fbar${i===9?' a':''}" style="height:${h}px"></div>`).join('');
+}
+
+function nav(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const pg=document.getElementById('pg-'+id);
+  if(pg)pg.classList.add('on');
+  const ni=document.getElementById('ni-'+id);
+  if(ni)ni.classList.add('on');
+  closeMore();
+}
+
+function setST(el){
+  el.closest('.subtab-bar').querySelectorAll('.st').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function setTab(el,grp){
+  el.closest('.tab-row').querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function toggleMore(){
+  document.getElementById('more-popup').classList.toggle('open');
+}
+function closeMore(){
+  document.getElementById('more-popup').classList.remove('open');
+}
+
+/* ─── MODAL: REGISTRAR PESO ─── */
+function openPeso(){
+  document.getElementById('modal-peso').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closePeso(){
+  document.getElementById('modal-peso').classList.add('hidden');
+  document.body.style.overflow='';
+}
+function closePesoOnBg(e){
+  if(e.target===document.getElementById('modal-peso')) closePeso();
+}
+function changePeso(delta){
+  const inp=document.getElementById('peso-val');
+  let v=parseFloat(inp.value)||72;
+  v=Math.max(1,Math.min(300,Math.round((v+delta)*10)/10));
+  inp.value=v%1===0?v:v.toFixed(1);
+}
+function formatPeso(){
+  const inp=document.getElementById('peso-val');
+  let v=parseFloat(inp.value)||72;
+  v=Math.max(1,Math.min(300,v));
+  inp.value=v%1===0?v:v.toFixed(1);
+}
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function updatePesoDate(val){
+  if(!val)return;
+  const[y,m,d]=val.split('-').map(Number);
+  document.getElementById('peso-date-display').textContent=`${d} de ${MONTHS[m-1]} de ${y}`;
+}
+function salvarPeso(){
+  const v=document.getElementById('peso-val').value;
+  document.querySelectorAll('.wrow').forEach(r=>{
+    if(r.textContent.includes('KG')){
+      const txt=r.querySelector('span')||r.lastChild;
+      if(txt) txt.textContent=` ${v} KG`;
+    }
+  });
+  closePeso();
+}
+
+/* ─── MODAL: NOVA TAREFA / MISSÃO ─── */
+function openTarefa(){
+  document.getElementById('modal-tarefa').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>{ const n=document.getElementById('tarefa-nome'); if(n) n.focus(); },120);
+}
+function closeTarefa(){
+  document.getElementById('modal-tarefa').classList.add('hidden');
+  document.body.style.overflow='';
+}
+function closeTarefaOnBg(e){
+  if(e.target===document.getElementById('modal-tarefa')) closeTarefa();
+}
+function toggleDay(el){ el.classList.toggle('on'); }
+function criarTarefa(){
+  const nome=document.getElementById('tarefa-nome').value.trim();
+  if(!nome){
+    document.getElementById('tarefa-nome').style.borderColor='var(--red)';
+    document.getElementById('tarefa-nome').focus();
+    return;
+  }
+  closeTarefa();
+  document.getElementById('tarefa-nome').value='';
+  document.getElementById('tarefa-desc').value='';
+  document.querySelectorAll('.day-pill').forEach(p=>p.classList.remove('on'));
+}
+
+/* ─── EYE TOGGLE: SALDO ATUAL ─── */
+let saldoHidden=false;
+function toggleSaldo(){
+  saldoHidden=!saldoHidden;
+  const val=document.getElementById('saldo-val');
+  const pct=document.getElementById('saldo-pct');
+  const inc=document.getElementById('saldo-inc');
+  const exp=document.getElementById('saldo-exp');
+  const ico=document.getElementById('eye-icon');
+  if(saldoHidden){
+    val.textContent='••••••';
+    if(pct) pct.style.visibility='hidden';
+    if(inc) inc.textContent='••••••';
+    if(exp) exp.textContent='••••••';
+    if(ico) ico.innerHTML=`<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  } else {
+    val.textContent='-R\$ 830,00';
+    if(pct) pct.style.visibility='visible';
+    if(inc) inc.textContent='+R\$ 0,00';
+    if(exp) exp.textContent='-R\$ 830,00';
+    if(ico) ico.innerHTML=`<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  }
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded',function(){
+  buildHabits();
+  buildCal();
+  buildFreq();
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ closePeso(); closeTarefa(); }
+  });
+  document.addEventListener('click',function(e){
+    if(!document.getElementById('more-btn').contains(e.target)) closeMore();
+  });
+});
+</script>
+</body>
+</html>
